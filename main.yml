@@ -1,0 +1,19 @@
+name: Extract Zip
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -q GreenFirstPerson_Unity6.zip -d temp
+          cp -r temp/*/* . 2>/dev/null || cp -r temp/* .
+          rm -rf temp GreenFirstPerson_Unity6.zip
+          git config user.name "bot"
+          git config user.email "bot@https://github.com"
+          git add -A
+          git commit -m "extract"
+          git push
