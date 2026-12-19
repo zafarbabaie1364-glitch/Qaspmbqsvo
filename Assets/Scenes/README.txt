@@ -1,0 +1,1 @@
+The scene is generated at runtime by GreenWorldBootstrap. Create an empty scene, add an empty GameObject named WorldBootstrap, attach Assets/Scripts/GreenWorldBootstrap.cs, and save as Main.unity. Then add Main to Build Profiles.
