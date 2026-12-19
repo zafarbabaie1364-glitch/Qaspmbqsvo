@@ -10,11 +10,31 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Generate ALF File
+        uses: docker://unityci/editor:ubuntu-2022.3.40f1-base-3
+        with:
+          args: xvfb-run --auto-servernum unity-editor -batchmode -createManualActivationFile -logfile /dev/stdout || true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Activate Personal License Automatically
+        id: activate
+        run: |
+          npm install --global unity-license-activate
+          ALF_FILE=$(ls *.alf | head -n 1)
+          unity-license-activate "${{ secrets.UNITY_EMAIL }}" "${{ secrets.UNITY_PASSWORD }}" "$ALF_FILE"
+          ULF_FILE=$(ls *.ulf | head -n 1)
+          echo "ULF_CONTENT<<EOF" >> $GITHUB_ENV
+          cat "$ULF_FILE" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
       - name: Build Unity Project
         uses: game-ci/unity-builder@v4
         env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ env.ULF_CONTENT }}
         with:
           targetPlatform: Android
           androidExportType: androidPackage
@@ -24,3 +44,4 @@ jobs:
         with:
           name: Android-Game-APK
           path: build/Android/*.apk
+
